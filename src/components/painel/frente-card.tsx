@@ -1,10 +1,11 @@
 import type { ResumoFrente } from "@/lib/producao";
-import { fmt, fmtData, fmtPct } from "@/lib/producao";
+import { fmt, fmtData, fmtPct, listaDatas } from "@/lib/producao";
 import { cn } from "@/lib/utils";
-import { BarraMes, COR_SERIE, FotoFrente, STATUS, Sparkline, StatusPill } from "./base";
+import { BarraMes, COR_SERIE, FotoFrente, SEM_DADO, STATUS, Sparkline, StatusPill } from "./base";
 
 export function FrenteCard({ r }: { r: ResumoFrente }) {
-  const s = STATUS[r.status];
+  const s = r.status ? STATUS[r.status] : SEM_DADO;
+  const seTemDado = (texto: string) => (r.temDado ? texto : "—");
   const u = r.unidade;
   const casas = 1;
   return (
@@ -27,12 +28,18 @@ export function FrenteCard({ r }: { r: ResumoFrente }) {
           Ritmo da meta
         </div>
         <div className={cn("num text-5xl font-extrabold leading-none sm:text-6xl", s.text)}>
-          {fmtPct(r.pctRitmo)}
+          {seTemDado(fmtPct(r.pctRitmo))}
         </div>
-        {r.diasSemDado > 0 && (
+        {!r.temDado && (
+          <div className="mt-1 text-xs font-medium text-muted-foreground">
+            Nenhum lançamento no mês até agora
+          </div>
+        )}
+        {r.temDado && r.diasSemDado > 0 && (
           <div className="mt-1 text-xs font-medium text-warn-ink">
-            {r.diasSemDado === 1 ? "1 dia sem lançamento" : `${r.diasSemDado} dias sem lançamento`},
-            contado como zero até o fechamento chegar
+            {r.diasSemDado === 1
+              ? `1 dia sem lançamento (${listaDatas(r.datasSemDado)}), contado como zero`
+              : `${r.diasSemDado} dias sem lançamento (${listaDatas(r.datasSemDado)}), contados como zero`}
           </div>
         )}
       </div>
@@ -40,7 +47,7 @@ export function FrenteCard({ r }: { r: ResumoFrente }) {
       <div>
         <div className="mb-2 flex justify-between text-xs text-muted-foreground">
           <span>
-            <span className="num font-semibold text-foreground">{fmtPct(r.pctMes)}</span> do mês
+            <span className="num font-semibold text-foreground">{seTemDado(fmtPct(r.pctMes))}</span> do mês
           </span>
           <span>
             hoje deveria: <span className="num">{fmtPct(r.marcadorPct)}</span> ({r.diasApurados}/
@@ -51,11 +58,11 @@ export function FrenteCard({ r }: { r: ResumoFrente }) {
       </div>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-        <Item rotulo="Acumulado" valor={`${fmt(r.acumulado, casas)}`} unidade={u} destaque />
-        <Item rotulo="Meta do mês" valor={fmt(r.metaMes, 0)} unidade={u} />
+        <Item rotulo="Acumulado" valor={seTemDado(fmt(r.acumulado, casas))} unidade={u} destaque />
+        <Item rotulo="Meta do mês" valor={fmt(r.metaMes, 0)} unidade={u} extra={r.metaProvisoria ? "provisória, igual ao mês anterior" : undefined} />
         <Item
-          rotulo="Necessário/dia até 30/11"
-          valor={fmt(r.ritmoNecessario, 1)}
+          rotulo={`Necessário/dia até ${fmtData(r.fimDoMes)}`}
+          valor={seTemDado(fmt(r.ritmoNecessario, 1))}
           unidade={u}
           extra={`meta diária ${fmt(r.metaDia, 1)}`}
         />
@@ -67,9 +74,9 @@ export function FrenteCard({ r }: { r: ResumoFrente }) {
         />
         <Item
           rotulo="Projeção do mês"
-          valor={fmt(r.projecao, 0)}
+          valor={seTemDado(fmt(r.projecao, 0))}
           unidade={u}
-          extra={`${fmtPct((r.projecao / r.metaMes) * 100, 0)} da meta`}
+          extra={r.temDado ? `${fmtPct((r.projecao / r.metaMes) * 100, 0)} da meta` : undefined}
           className="col-span-2"
         />
       </dl>

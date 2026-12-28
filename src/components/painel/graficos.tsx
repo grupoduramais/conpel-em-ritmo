@@ -8,6 +8,7 @@ import {
   Cell,
   Line,
   LineChart,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -15,7 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import { producao } from "@/data/producao";
-import { FRENTES, SERIES_REFUGO, evolucaoRitmo, fmt, fmtData, fmtPct, refugoDiario, resumoFrente } from "@/lib/producao";
+import { FRENTES, SERIES_REFUGO, escalaRefugo, evolucaoRitmo, fmt, fmtData, fmtPct, juntar, refugoDiario, resumoFrente } from "@/lib/producao";
 import { cn } from "@/lib/utils";
 import { COR_SERIE, GraficoPlaceholder, Secao, TooltipCaixa } from "./base";
 
@@ -50,6 +51,9 @@ export function GraficosDiarios() {
                   meta <span className="num">{fmt(r.metaDia, 1)}</span> {r.unidade}/dia
                 </span>
               </div>
+              {!r.temDado ? (
+                <p className="grid h-[200px] place-items-center text-sm text-muted-foreground">Nenhum lançamento no mês até agora.</p>
+              ) : (
               <ClientOnly fallback={<GraficoPlaceholder altura={200} />}>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={dados} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
@@ -84,6 +88,7 @@ export function GraficosDiarios() {
                   </BarChart>
                 </ResponsiveContainer>
               </ClientOnly>
+              )}
             </div>
           );
         })}
@@ -104,10 +109,12 @@ function Legenda({ cor, opaca, children }: { cor: string; opaca?: boolean; child
 /* ---------- 5. Evolução do ritmo ---------- */
 export function EvolucaoRitmo() {
   const dados = evolucaoRitmo(producao);
+  const frentes = FRENTES.filter((f) => resumoFrente(producao, f).temDado);
+  const semDado = FRENTES.filter((f) => !frentes.includes(f));
   return (
     <Secao id="ritmo" titulo="Acumulado ÷ ritmo da meta" icone={TrendingUp} subtitulo="Acima de 100% = adiantado em relação à meta do mês; abaixo = atrasado.">
       <div className="painel-card p-4">
-        <SeriesLegenda series={FRENTES} />
+        <SeriesLegenda series={frentes} />
         <ClientOnly fallback={<GraficoPlaceholder altura={280} />}>
           <ResponsiveContainer width="100%" height={280}>
             <LineChart data={dados} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
@@ -126,12 +133,13 @@ export function EvolucaoRitmo() {
                   ) : null
                 }
               />
-              {FRENTES.map((f) => (
+              {frentes.map((f) => (
                 <Line key={f} dataKey={f} stroke={COR_SERIE[f]} strokeWidth={2.5} dot={{ r: 3, fill: COR_SERIE[f] }} connectNulls type="monotone" />
               ))}
             </LineChart>
           </ResponsiveContainer>
         </ClientOnly>
+        <SemDadoNoMes series={semDado} />
       </div>
     </Secao>
   );
@@ -162,9 +170,20 @@ function SeriesLegenda({ series, ativos, alternar }: { series: readonly string[]
   );
 }
 
+function SemDadoNoMes({ series }: { series: readonly string[] }) {
+  if (!series.length) return null;
+  return <p className="mt-2 text-xs text-muted-foreground">Sem dado no mês: {juntar([...series])}.</p>;
+}
+
 /* ---------- 7. Refugo diário ---------- */
 export function RefugoDiario() {
   const dados = refugoDiario(producao);
+  const { topo, foraDaEscala, comDado, semDado } = escalaRefugo(dados);
+  // Picos são desenhados no topo do eixo, com o valor real escrito ao lado.
+  const desenho = dados.map((l) =>
+    Object.fromEntries(Object.entries(l).map(([k, v]) => [k, typeof v === "number" ? Math.min(v, topo) : v])),
+  );
+  const real = (data: unknown, serie: unknown) => dados.find((l) => l["data"] === data)?.[String(serie)];
   const [ativos, setAtivos] = useState(() => new Set<string>(SERIES_REFUGO));
   const alternar = (s: string) =>
     setAtivos((prev) => {
@@ -176,13 +195,13 @@ export function RefugoDiario() {
   return (
     <Secao id="refugo" titulo="Refugo diário (%)" icone={Droplets} subtitulo="Base da campanha interna contra o desperdício. Toque nos nomes para mostrar ou ocultar. Pontos soltos = dias sem dado nos vizinhos.">
       <div className="painel-card p-4">
-        <SeriesLegenda series={SERIES_REFUGO} ativos={ativos} alternar={alternar} />
+        <SeriesLegenda series={comDado} ativos={ativos} alternar={alternar} />
         <ClientOnly fallback={<GraficoPlaceholder altura={280} />}>
           <ResponsiveContainer width="100%" height={280}>
-            <LineChart data={dados} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+            <LineChart data={desenho} margin={{ top: 18, right: 12, left: -18, bottom: 0 }}>
               <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
               <XAxis dataKey="data" {...eixo} />
-              <YAxis {...eixo} domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} tickFormatter={(v) => `${fmt(v, 0)}%`} />
+              <YAxis {...eixo} domain={[0, topo]} ticks={Array.from({ length: topo + 1 }, (_, i) => i)} tickFormatter={(v) => `${fmt(v, 0)}%`} />
               <Tooltip
                 content={({ active, payload, label }) =>
                   active && payload?.length ? (
@@ -190,18 +209,39 @@ export function RefugoDiario() {
                       titulo={String(label)}
                       linhas={payload
                         .filter((p) => p.value != null)
-                        .sort((a, b) => Number(b.value) - Number(a.value))
-                        .map((p) => ({ nome: String(p.dataKey), valor: fmtPct(p.value as number, 2), cor: COR_SERIE[String(p.dataKey)] }))}
+                        .map((p) => ({ nome: String(p.dataKey), v: Number(real(label, p.dataKey)) }))
+                        .sort((a, b) => b.v - a.v)
+                        .map(({ nome, v }) => ({ nome, valor: fmtPct(v, 2), cor: COR_SERIE[nome] }))}
                     />
                   ) : null
                 }
               />
-              {SERIES_REFUGO.filter((s) => ativos.has(s)).map((s) => (
+              {comDado.filter((s) => ativos.has(s)).map((s) => (
                 <Line key={s} dataKey={s} stroke={COR_SERIE[s]} strokeWidth={2} dot={{ r: 3.5, fill: COR_SERIE[s], strokeWidth: 0 }} activeDot={{ r: 5 }} connectNulls={false} />
               ))}
+              {foraDaEscala
+                .filter((p) => ativos.has(p.serie))
+                .map((p) => (
+                  <ReferenceDot
+                    key={`${p.serie}-${p.data}`}
+                    x={p.data}
+                    y={topo}
+                    r={5}
+                    fill="var(--card-solid)"
+                    stroke={COR_SERIE[p.serie]}
+                    strokeWidth={2}
+                    label={{ value: `↑ ${fmtPct(p.valor)}`, position: "right", fill: "var(--foreground)", fontSize: 11 }}
+                  />
+                ))}
             </LineChart>
           </ResponsiveContainer>
         </ClientOnly>
+        {foraDaEscala.length > 0 && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Fora da escala: {juntar(foraDaEscala.map((p) => `${p.serie} ${fmtPct(p.valor)} em ${p.data}`))}.
+          </p>
+        )}
+        <SemDadoNoMes series={semDado} />
       </div>
     </Secao>
   );

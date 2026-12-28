@@ -17,7 +17,7 @@ import {
   resumoFrente,
 } from "@/lib/producao";
 import { cn } from "@/lib/utils";
-import { STATUS, Secao } from "@/components/painel/base";
+import { SEM_DADO, STATUS, Secao } from "@/components/painel/base";
 import { FrenteCard } from "@/components/painel/frente-card";
 import { ResumoDia } from "@/components/painel/resumo-dia";
 import { EvolucaoRitmo, GraficosDiarios, RefugoDiario } from "@/components/painel/graficos";
@@ -156,7 +156,7 @@ function Painel() {
           </div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {resumos.map((r) => {
-              const s = STATUS[r.status];
+              const s = r.status ? STATUS[r.status] : SEM_DADO;
               return (
                 <a
                   key={r.frente}
@@ -176,12 +176,17 @@ function Painel() {
                       )}
                       title="Ritmo da meta: acumulado ÷ o que deveria ter sido produzido até o último dia lançado"
                     >
-                      ritmo {fmtPct(r.pctRitmo)}
+                      {r.temDado ? `ritmo ${fmtPct(r.pctRitmo)}` : "sem dado no mês"}
                     </span>
                   </div>
                   <div className={cn("num text-3xl font-bold leading-none sm:text-4xl", s.text)}>
-                    {fmtPct(r.pctMes)}
+                    {r.temDado ? fmtPct(r.pctMes) : "—"}
                   </div>
+                  {r.temDado && r.diasSemDado > 0 && (
+                    <div className="text-[11px] font-medium leading-tight text-warn-ink sm:text-xs">
+                      {r.diasSemDado === 1 ? "1 dia" : `${r.diasSemDado} dias`} sem lançamento
+                    </div>
+                  )}
                   <div className="relative h-1.5 rounded-full bg-white/70" aria-hidden>
                     <div
                       className={cn("h-full rounded-full", s.bg)}
@@ -199,7 +204,7 @@ function Painel() {
                       {fmt(r.metaMes, 0)} <Unidade u={r.unidade} />
                     </dd>
                     <dd className="num font-semibold">
-                      {fmt(r.acumulado, 1)} <Unidade u={r.unidade} />
+                      {r.temDado ? fmt(r.acumulado, 1) : "—"} <Unidade u={r.unidade} />
                     </dd>
                   </dl>
                 </a>

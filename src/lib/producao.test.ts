@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DadosProducao } from "@/data/producao";
+import { producao as dezembroAtual } from "@/data/producao";
 import { producaoNovembro as producaoAtual } from "@/data/producao-2026-11";
 
 /** Recorte fixo dos dados até 07/11, para a conferência não mudar a cada dia lançado. */
@@ -21,11 +22,14 @@ const metasOriginais = (d: DadosProducao): DadosProducao => ({
         : m,
   ),
 });
+const dezembro = ate(dezembroAtual, "2026-12-20");
 const producao = metasOriginais(ate(producaoAtual, "2026-11-07"));
 import {
   analisePorPeriodo,
   diferencaPct,
+  escalaRefugo,
   hojeDe,
+  listaDatas,
   refugoPonderado,
   resumoFrente,
   resumoMaquinas,
@@ -174,7 +178,7 @@ describe("expedição e leitura", () => {
 
 describe("dezembro", () => {
   it("mês de 31 dias e conferência até 20/12", async () => {
-    const { producao: dez } = await import("@/data/producao");
+    const dez = dezembro;
     const { diasNoMes } = await import("./producao");
     expect(diasNoMes(dez)).toBe(31);
     const mapel = resumoFrente(dez, "MAPEL");
@@ -186,5 +190,55 @@ describe("dezembro", () => {
     const ond = resumoFrente(dez, "Onduladeira");
     expect(ond.acumulado).toBeCloseTo(1898.149, 3);
     expect(ond.diasSemDado).toBe(0);
+    expect(mapel.fimDoMes).toBe("2026-12-31");
+  });
+  it("dias sem lançamento no meio do mês aparecem, menos as paradas programadas", () => {
+    const dias = (f: "MAPEL" | "Onduladeira" | "Impressoras") =>
+      resumoFrente(dezembro, f).datasSemDado.map((x) => Number(x.slice(8)));
+    expect(dias("MAPEL")).toEqual([1, 5, 9, 11, 17]);
+    expect(dias("Impressoras")).toEqual([13, 14]);
+    expect(dias("Onduladeira")).toEqual([]);
+    expect(listaDatas(["2026-12-13", "2026-12-14"])).toBe("13 e 14/12");
+    const comFalha = ["05", "21", "22", "23"].map((x) => `2026-12-${x}`);
+    expect(listaDatas(comFalha)).toBe("05 e 21 a 23/12");
+  });
+  it("frente sem nenhum lançamento no mês fica sem semáforo", () => {
+    const semFasa: DadosProducao = { ...dezembro, fasa: [] };
+    expect(resumoFrente(semFasa, "FASA").temDado).toBe(false);
+    expect(resumoFrente(semFasa, "FASA").status).toBeNull();
+    const comFasa: DadosProducao = {
+      ...dezembro,
+      fasa: [{ data: "2026-12-20", producao_mil: 0, acumulado_mil: 0 }],
+    };
+    expect(resumoFrente(comFasa, "FASA").status).toBe("vermelho");
+  });
+});
+
+describe("consistência dos lançamentos", () => {
+  it("27/12: total das Impressoras é a soma das máquinas", () => {
+    const soma = dezembroAtual.maquinas
+      .filter((m) => m.data === "2026-12-27")
+      .reduce((s, m) => s + m.producao_kg, 0);
+    const total = dezembroAtual.diario.find(
+      (r) => r.data === "2026-12-27" && r.frente === "Impressoras",
+    );
+    expect(soma / 1000).toBeCloseTo(total!.producao, 3);
+  });
+});
+
+describe("escala do refugo", () => {
+  it("pico acima de 10% não define o eixo e é listado à parte", () => {
+    const linhas = [
+      { data: "01/12", MAPEL: null, "Hua Yu": 6.43 },
+      { data: "08/12", MAPEL: null, "Hua Yu": 18.18 },
+    ];
+    const e = escalaRefugo(linhas);
+    expect(e.topo).toBe(7);
+    expect(e.foraDaEscala).toEqual([{ data: "08/12", serie: "Hua Yu", valor: 18.18 }]);
+    expect(e.comDado).toEqual(["Hua Yu"]);
+    expect(e.semDado).toContain("MAPEL");
+  });
+  it("mês sem pico mantém o eixo de 0 a 5%", () => {
+    expect(escalaRefugo([{ data: "01/12", Titan: 2 }]).topo).toBe(5);
   });
 });

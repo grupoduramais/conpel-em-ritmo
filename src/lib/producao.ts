@@ -38,6 +38,21 @@ export function fmt(n: number | null | undefined, casas = 1): string {
 export const fmtPct = (n: number | null | undefined, casas = 1) =>
   n == null || !Number.isFinite(n) ? "—" : `${fmt(n, casas)}%`;
 export const fmtData = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+/** Datas do mesmo mês em texto curto, com sequências agrupadas: "01, 05 e 21 a 26/12". */
+export function listaDatas(isos: string[]): string {
+  if (!isos.length) return "";
+  const grupos: string[][] = [];
+  for (const iso of isos) {
+    const grupo = grupos.at(-1);
+    if (grupo && diaDe(iso) === diaDe(grupo.at(-1)!) + 1) grupo.push(iso);
+    else grupos.push([iso]);
+  }
+  const dia = (iso: string) => iso.slice(8, 10);
+  const partes = grupos.flatMap((g) =>
+    g.length > 2 ? [`${dia(g[0]!)} a ${dia(g.at(-1)!)}`] : g.map(dia),
+  );
+  return `${juntar(partes)}/${isos[0]!.slice(5, 7)}`;
+}
 const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const diaSemana = (iso: string) => DIAS_SEMANA[new Date(`${iso}T12:00:00`).getDay()];
 
@@ -136,9 +151,16 @@ export interface ResumoFrente {
   mediaDiaria: number;
   projecao: number;
   ultimo: PontoDia | null;
-  /** dias até a data do painel sem lançamento desta frente (contados como zero) */
+  /** datas até a data do painel sem lançamento desta frente (contadas como zero) */
+  datasSemDado: string[];
   diasSemDado: number;
-  status: Status;
+  /** false quando a frente não tem nenhum lançamento no mês */
+  temDado: boolean;
+  /** último dia do mês do painel (AAAA-MM-DD) */
+  fimDoMes: string;
+  metaProvisoria: boolean;
+  /** null quando a frente não tem nenhum lançamento no mês */
+  status: Status | null;
   serie: PontoDia[];
 }
 
@@ -152,12 +174,13 @@ export function resumoFrente(d: DadosProducao, frente: FrentePrincipal): ResumoF
   // painel. Dia sem lançamento conta como produção zero até o fechamento chegar.
   const diasApurados = diaDe(hojeDe(d));
   let acumulado: number;
-  let ultimaData: string | null;
+  // Data até onde o acumulado informado já cobre os dias (não há dia faltando antes dela).
+  let cobertoAte: string | null;
   if (frente === "FASA") {
     // FASA: o acumulado do mês vem informado pelo coordenador.
     const ult = [...d.fasa].sort((a, b) => a.data.localeCompare(b.data)).at(-1);
     acumulado = ult?.acumulado_mil ?? 0;
-    ultimaData = ult?.data ?? null;
+    cobertoAte = ult?.data ?? null;
   } else {
     // Se houver acumulado oficial, ele vale até a data informada; depois soma os dias lançados.
     const oficial = (d.acumulados_oficiais ?? [])
@@ -166,15 +189,14 @@ export function resumoFrente(d: DadosProducao, frente: FrentePrincipal): ResumoF
       .at(-1);
     const depois = oficial ? comDado.filter((p) => p.data > oficial.ate) : comDado;
     acumulado = (oficial?.acumulado ?? 0) + depois.reduce((s, p) => s + (p.producao ?? 0), 0);
-    const datas = [oficial?.ate, ultimo?.data].filter((x): x is string => !!x).sort();
-    ultimaData = datas.at(-1) ?? null;
+    cobertoAte = oficial?.ate ?? null;
   }
-  // Dias sem lançamento depois do último dado (domingos não contam quando a frente não produz aos domingos).
-  let diasSemDado = 0;
-  for (let dia = (ultimaData ? diaDe(ultimaData) : 0) + 1; dia <= diasApurados; dia++) {
-    if (naoProduz(d, meta, dia)) continue;
-    diasSemDado++;
-  }
+  // Dias sem lançamento em qualquer ponto do mês (domingos da FASA e paradas programadas não contam).
+  const datasSemDado = serie
+    .filter((p) => p.producao == null && !(cobertoAte && p.data <= cobertoAte))
+    .map((p) => p.data)
+    .filter((data) => !naoProduz(d, meta, diaDe(data)));
+  const temDado = comDado.length > 0 || cobertoAte != null;
 
   const metaDia = meta.meta_mes / diasNoMes(d);
   const ritmoMeta = metaDia * diasApurados;
@@ -204,13 +226,17 @@ export function resumoFrente(d: DadosProducao, frente: FrentePrincipal): ResumoF
     mediaDiaria,
     projecao: mediaDiaria * diasNoMes(d),
     ultimo,
-    diasSemDado,
-    status: statusDe(pctRitmo)!,
+    datasSemDado,
+    diasSemDado: datasSemDado.length,
+    temDado,
+    fimDoMes: `${d.mes}-${diasNoMes(d)}`,
+    metaProvisoria: meta.meta_provisoria ?? false,
+    status: temDado ? statusDe(pctRitmo) : null,
     serie,
   };
 }
 
-const juntar = (itens: string[]) =>
+export const juntar = (itens: string[]) =>
   itens.length <= 1 ? itens.join("") : `${itens.slice(0, -1).join(", ")} e ${itens.at(-1)}`;
 
 export function fraseResumo(resumos: ResumoFrente[]): string {
@@ -348,6 +374,27 @@ export function refugoDiario(d: DadosProducao) {
     }
     return linha;
   });
+}
+
+/** Refugo acima deste valor é pico isolado: não define a altura do gráfico. */
+const REFUGO_PICO_PCT = 10;
+
+/** Altura do eixo, picos fora dela e séries com e sem dado no mês. */
+export function escalaRefugo(linhas: Record<string, string | number | null>[]) {
+  const pontos = linhas.flatMap((l) =>
+    SERIES_REFUGO.flatMap((serie) => {
+      const valor = l[serie];
+      return typeof valor === "number" ? [{ data: String(l["data"]), serie, valor }] : [];
+    }),
+  );
+  const normais = pontos.filter((p) => p.valor <= REFUGO_PICO_PCT).map((p) => p.valor);
+  const comDado = SERIES_REFUGO.filter((s) => pontos.some((p) => p.serie === s));
+  return {
+    topo: Math.max(5, Math.ceil(Math.max(0, ...normais))),
+    foraDaEscala: pontos.filter((p) => p.valor > REFUGO_PICO_PCT),
+    comDado,
+    semDado: SERIES_REFUGO.filter((s) => !comDado.includes(s)),
+  };
 }
 
 /* ---------------- leitura executiva ---------------- */

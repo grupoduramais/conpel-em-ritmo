@@ -14,6 +14,9 @@ export const STATUS: Record<Status, { texto: string; text: string; bg: string; s
   vermelho: { texto: "Abaixo", text: "text-bad-ink", bg: "bg-bad", soft: "bg-bad-soft", border: "border-bad/40", label: "< 90%" },
 };
 
+/** Frente sem nenhum lançamento no mês: cor neutra, sem semáforo. */
+export const SEM_DADO = { texto: "Sem dado", text: "text-neutral", bg: "bg-neutral", soft: "bg-neutral-soft", border: "border-neutral/40" };
+
 /** Foto pequena de cada frente (acervo Conpel, Google Drive "CONPEL - FOTOS"). */
 export const FOTO_FRENTE: Record<FrentePrincipal, string> = {
   MAPEL: fotoMapel,
@@ -105,11 +108,11 @@ export function Secao({
 }
 
 /** Barra de progresso do mês com marcador de onde deveria estar hoje. */
-export function BarraMes({ pctMes, marcadorPct, status }: { pctMes: number; marcadorPct: number; status: Status }) {
+export function BarraMes({ pctMes, marcadorPct, status }: { pctMes: number; marcadorPct: number; status: Status | null }) {
   return (
     <div className="relative">
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-        <div className={cn("h-full rounded-full transition-all", STATUS[status].bg)} style={{ width: `${Math.min(pctMes, 100)}%` }} />
+        <div className={cn("h-full rounded-full transition-all", (status ? STATUS[status] : SEM_DADO).bg)} style={{ width: `${Math.min(pctMes, 100)}%` }} />
       </div>
       <div
         className="absolute -top-1 h-4.5 w-0.5 rounded-full bg-foreground"

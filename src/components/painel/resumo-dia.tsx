@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { producao } from "@/data/producao";
-import { datasAteHoje, diaSemana, fmt, fmtData, fmtPct, hojeDe, resumoDoDia } from "@/lib/producao";
+import { datasAteHoje, diaSemana, diasNoMes, fmt, fmtData, fmtPct, hojeDe, resumoDoDia } from "@/lib/producao";
 import { cn } from "@/lib/utils";
 import { FotoFrente, STATUS, Secao, StatusPill } from "./base";
 
@@ -11,7 +11,7 @@ export function ResumoDia() {
   const itens = resumoDoDia(producao, data);
 
   return (
-    <Secao id="dia" titulo="Resumo do dia" icone={CalendarDays} subtitulo="Produção do dia contra a meta diária (meta do mês ÷ 30).">
+    <Secao id="dia" titulo="Resumo do dia" icone={CalendarDays} subtitulo={`Produção do dia contra a meta diária (meta do mês ÷ ${diasNoMes(producao)}).`}>
       <div className="scrollbar-none -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Escolha a data">
         {[...datas].reverse().map((d) => (
           <button

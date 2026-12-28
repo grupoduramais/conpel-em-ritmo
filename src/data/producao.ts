@@ -19,6 +19,8 @@ export interface Meta {
   meta_mes: number;
   responsavel: string;
   acompanhado: boolean;
+  /** meta repetida do mês anterior, à espera da tabela oficial */
+  meta_provisoria?: boolean;
   /** datas de parada programada (AAAA-MM-DD): não contam como dia produtivo nem como dia sem lançamento */
   paradas_programadas?: string[];
   /** a frente não produz aos domingos */
@@ -127,8 +129,10 @@ export const producao: DadosProducao = {
     "Ritmo necessário = (meta − acumulado) ÷ dias produtivos restantes até 31/12. FASA não produz aos domingos; MAPEL desconta a parada de 22/12.",
     "Metas de dezembro tiradas do grupo até chegar a tabela oficial: papel 4.000 t (Guto, 07/12); Onduladeira 120 t/dia × 31 = 3.720 t (Guto, 09 e 20/12); Impressoras 3.310 t e FASA 1.450 mil sacos, iguais a novembro.",
     "Onduladeira: 01/12 tratado como parada programada (manutenção que se estendeu até 02/12).",
-    "MAPEL: todos os números de dezembro são estimativas da rebobinadeira (Eduardo Vinco/Adilso). Sem estimativa de 01, 05, 09, 11 e 17/12: contam como zero.",
-    "Impressoras: total diário = soma das planilhas por máquina (produção líquida). Onde o comunicado do Juarez diverge, vale a soma: 09/12 (81,205 × 80,956 t) e 18/12 (81,591 × 80,941 t) — o comunicado somou a produção bruta de uma máquina; 11 e 16/12 com diferença de 2 e 20 kg. Sem planilha nem total de 13 e 14/12. As planilhas confirmam que os comunicados datados de 16/12 e 17/12 são de 15/12 e 18/12.",
+    "MAPEL: todos os números de dezembro são estimativas da rebobinadeira (Eduardo Vinco/Adilso). Sem estimativa de 01, 05, 09, 11, 17, 21 e de 23 a 27/12: contam como zero.",
+    "Impressoras: total diário = soma das planilhas por máquina (produção líquida). Onde o comunicado do Juarez diverge, vale a soma: 09/12 (81,205 × 80,956 t) e 18/12 (81,591 × 80,941 t) — o comunicado somou a produção bruta de uma máquina; 11 e 16/12 com diferença de 2 e 20 kg; 27/12 com diferença de 50 kg (81,501 × 81,451 t), a confirmar. Sem planilha nem total de 13 e 14/12. As planilhas confirmam que os comunicados datados de 16/12 e 17/12 são de 15/12 e 18/12.",
+    "Nenhuma frente tem lançamento de 21 a 26/12. Esses dias contam como zero e puxam para baixo o ritmo e a projeção até os números chegarem.",
+    "Titan em 27/12: 142 min parados na planilha, sem os 10 min de limpeza de clichê do 2º turno, que estão com erro de fórmula.",
     "Projeção do mês = média diária × 31.",
     "Semáforo: verde ≥ 98% do ritmo da meta, amarelo de 90% a 98%, vermelho abaixo de 90%.",
     "Metas e volumes são internos e de uso restrito (Protocolo Fase 02).",
@@ -136,8 +140,8 @@ export const producao: DadosProducao = {
   metas: [
     { frente: "MAPEL", descricao: "Papel", unidade: "t", meta_mes: 4000, responsavel: "Adilso", acompanhado: true, paradas_programadas: ["2026-12-22"] },
     { frente: "Onduladeira", descricao: "Chapas", unidade: "t", meta_mes: 3720, responsavel: "Matheus", acompanhado: true, paradas_programadas: ["2026-12-01"] },
-    { frente: "Impressoras", descricao: "Titan, Toprint, Tomasoni, Hua Yu", unidade: "t", meta_mes: 3310, responsavel: "Juarez", acompanhado: true },
-    { frente: "FASA", descricao: "Sacos", unidade: "mil sacos", meta_mes: 1450, responsavel: "João Batista", acompanhado: true, sem_producao_domingo: true },
+    { frente: "Impressoras", descricao: "Titan, Toprint, Tomasoni, Hua Yu", unidade: "t", meta_mes: 3310, responsavel: "Juarez", acompanhado: true, meta_provisoria: true },
+    { frente: "FASA", descricao: "Sacos", unidade: "mil sacos", meta_mes: 1450, responsavel: "João Batista", acompanhado: true, meta_provisoria: true, sem_producao_domingo: true },
   ],
 
   acumulados_oficiais: [],
@@ -178,6 +182,8 @@ export const producao: DadosProducao = {
     { data: "2026-12-18", frente: "Onduladeira", producao: 84.183, refugo_pct: null, status: "fechado" },
     { data: "2026-12-19", frente: "Onduladeira", producao: 106.197, refugo_pct: null, status: "fechado" },
     { data: "2026-12-20", frente: "Onduladeira", producao: 110.726, refugo_pct: null, status: "fechado" },
+    // 21 a 26/12 sem dados recebidos. 27/12: planilha do Matheus (líquida 81.798 kg; bruta 84.878 kg; refugo 3.080 kg).
+    { data: "2026-12-27", frente: "Onduladeira", producao: 81.798, refugo_pct: 3.63, status: "fechado" },
 
     { data: "2026-12-01", frente: "Impressoras", producao: 58.593, status: "fechado" },
     { data: "2026-12-02", frente: "Impressoras", producao: 61.646, status: "fechado" },
@@ -197,6 +203,7 @@ export const producao: DadosProducao = {
     { data: "2026-12-18", frente: "Impressoras", producao: 80.941, status: "fechado" },
     { data: "2026-12-19", frente: "Impressoras", producao: 88.75, status: "fechado" },
     { data: "2026-12-20", frente: "Impressoras", producao: 98.905, status: "fechado" },
+    { data: "2026-12-27", frente: "Impressoras", producao: 81.451, status: "fechado" },
   ],
 
   // Planilhas por máquina do Juarez (pasta do grupo no Drive). Refugo % = refugo kg ÷ (líquida + refugo).
@@ -269,6 +276,9 @@ export const producao: DadosProducao = {
     { data: "2026-12-20", maquina: "Toprint", producao_kg: 41202, programado_kg: 41667, refugo_pct: 0.29, indisponivel_min: 105 },
     { data: "2026-12-20", maquina: "Titan", producao_kg: 42780, programado_kg: 37332, refugo_pct: 0.39, indisponivel_min: null },
     { data: "2026-12-20", maquina: "Tomasoni", producao_kg: 14923, programado_kg: 23334, refugo_pct: 1.84, indisponivel_min: 350 },
+    { data: "2026-12-27", maquina: "Titan", producao_kg: 41807, programado_kg: 37332, refugo_pct: 0.79, indisponivel_min: 142 },
+    { data: "2026-12-27", maquina: "Tomasoni", producao_kg: 14713, programado_kg: 23334, refugo_pct: 5.38, indisponivel_min: 485 },
+    { data: "2026-12-27", maquina: "Toprint", producao_kg: 24931, programado_kg: 41667, refugo_pct: 1.2, indisponivel_min: 275 },
   ],
 
   // FASA sem lançamento em dezembro até agora.
@@ -284,13 +294,13 @@ export const producao: DadosProducao = {
 
   alertas: [
     { ordem: 1, prioridade: "Alta", tema: "Todas as frentes abaixo do ritmo na 1ª quinzena", onde: "MAPEL, Onduladeira, Impressoras", situacao: "Até 20/12: papel 1.644,5 t (63,7% do ritmo de 4.000 t), Onduladeira 1.898,1 t (79,1% do ritmo de 3.720 t) e Impressoras 1.533,1 t (71,8% do ritmo de 3.310 t). O Guto apontou 274 t abaixo em 11/12 e uma 1ª quinzena bem abaixo de novembro (16/12). Reuniões diárias às 11h a partir de 21/12.", responsavel: "Todos os gestores, Eva, PCP (Cantareli)" },
-    { ordem: 2, prioridade: "Alta", tema: "Onduladeira não chega mais a 120 t/dia", onde: "Onduladeira", situacao: "Média de 99,9 t nos 19 dias com produção. O Guto (18 e 20/12) cobra a causa definitiva: papel, operação ou manutenção. A Eva soma cerca de 2.000 minutos de parada por qualidade do papel no mês (quebras de miolo, emendas). A redução da gramatura da pizza de 350 para 320 g/m² tira volume em tonelada (Matheus estima cerca de 45 t em 10 dias). Troca da lona em 14/12 (664 min de parada); bomba de cola da GU e vapor também pararam a máquina.", responsavel: "Matheus, Eva, Adilso, Manutenção" },
+    { ordem: 2, prioridade: "Alta", tema: "Onduladeira não chega mais a 120 t/dia", onde: "Onduladeira", situacao: "Até 20/12, média de 99,9 t nos 19 dias com produção. O Guto (18 e 20/12) cobra a causa definitiva: papel, operação ou manutenção. A Eva soma cerca de 2.000 minutos de parada por qualidade do papel no mês (quebras de miolo, emendas). A redução da gramatura da pizza de 350 para 320 g/m² tira volume em tonelada (Matheus estima cerca de 45 t em 10 dias). Troca da lona em 14/12 (664 min de parada); bomba de cola da GU e vapor também pararam a máquina.", responsavel: "Matheus, Eva, Adilso, Manutenção" },
     { ordem: 3, prioridade: "Alta", tema: "MAPEL sem constância depois do recorde", onde: "MAPEL", situacao: "Recorde de 156,3 t em 04/12, mas queda para 79,2 t (19/12) e 69,9 t (20/12): faixas úmidas no papel de 100 g, quebras na rebobinadeira, pó nos primeiros secadores, bomba de vácuo, pinhão do 1º grupo e caldeira aos domingos. 5 dias sem estimativa (01, 05, 09, 11 e 17/12). O Guto pediu ao Pádua os 5 maiores improdutivos (multiscreen à frente) e um plano com manutenção e elétrica. Parada em 22/12, com limpeza da caldeira.", responsavel: "Adilso, Eduardo Vinco, Pádua, Manutenção" },
-    { ordem: 4, prioridade: "Alta", tema: "Meta de papel fora de alcance", onde: "MAPEL", situacao: "Faltam 2.355,5 t para as 4.000 t em 10 dias produtivos (sem 22/12): 235,5 t/dia, acima do recorde. A projeção pela média é de 2.549 t. Rever a meta ou registrar a lacuna na reunião diária.", responsavel: "Guto, Adilso, Cantareli" },
+    { ordem: 4, prioridade: "Alta", tema: "Meta de papel fora de alcance", onde: "MAPEL", situacao: "Em 20/12, faltavam 2.355,5 t para as 4.000 t em 10 dias produtivos (sem 22/12): 235,5 t/dia, acima do recorde. A projeção pela média é de 2.549 t. Rever a meta ou registrar a lacuna na reunião diária.", responsavel: "Guto, Adilso, Cantareli" },
     { ordem: 5, prioridade: "Alta", tema: "Falta de chapas para as impressoras", onde: "Tomasoni, Hua Yu, Titan", situacao: "Paradas por falta de chapas em 01, 02, 06, 07, 09 e 10/12 (Tomasoni 16 h e Hua Yu 7 h só em 01/12). A queda da Onduladeira chega direto às impressoras. O Guto (19/12): \"A Conpel não pode ficar limitada 100% a caixa de pizza\".", responsavel: "PCP (Cantareli), Matheus, Juarez" },
     { ordem: 6, prioridade: "Alta", tema: "Clamps e empilhadeiras", onde: "Onduladeira / Logística", situacao: "Em 06/12 o motor de partida da clamps falhou e a onda C parou por falta de papel; houve ainda apagão nos painéis e problema no exaustor do refile (68,4 t no dia). TCM 02 na oficina aguardando peças. O Guto pôs a clamps como prioridade zero em 07/12. Retirada de refugo do porão parada por falta de empilhadeira (Adilso, 03/12).", responsavel: "Eduardo Vinco, Eva, Alexandre Coutinho, Anderson (Suprimentos)" },
     { ordem: 7, prioridade: "Alta", tema: "Hua Yu e Tomasoni", onde: "Impressoras", situacao: "Hua Yu com faca da orelha gasta e produto não conforme (12/12), facas novas aguardadas há mais de um mês; pedido Cipan transferido. Tomasoni parada para manutenção em 15/12. O Guto (20/12): Tomasoni fazendo 12 t é preferível desligar; o mínimo é 10 t por turno. Só o operador do 1º turno sabe operar a Emba (Juarez).", responsavel: "Juarez, Anderson (Suprimentos), Manutenção, Eva" },
-    { ordem: 8, prioridade: "Alta", tema: "Dados de dezembro incompletos", onde: "Painel", situacao: "Planilhas por máquina lançadas de 01 a 20/12. Sem FASA e sem o painel balança × nota fiscal de dezembro. Faltam MAPEL 01, 05, 09, 11 e 17/12 e Impressoras 13 e 14/12 (contados como zero). Metas de Impressoras e FASA são as de novembro até chegar a tabela.", responsavel: "Júlio (Marketing), gestores das frentes" },
+    { ordem: 8, prioridade: "Alta", tema: "Dados de dezembro incompletos", onde: "Painel", situacao: "Nenhuma frente tem lançamento de 21 a 26/12, e a MAPEL também não tem 27/12. Antes disso faltam MAPEL 01, 05, 09, 11 e 17/12 e Impressoras 13 e 14/12. Tudo conta como zero, então ritmo e projeção estão abaixo do real. Sem FASA e sem o painel balança × nota fiscal de dezembro. Metas de Impressoras e FASA são as de novembro até chegar a tabela.", responsavel: "Júlio (Marketing), gestores das frentes" },
     { ordem: 9, prioridade: "Média", tema: "Expedição cheia com corridas longas", onde: "Logística", situacao: "Para voltar às corridas longas a programação vai antecipar papéis e encher a expedição (Cristiane, 11/12). O Alexandre projeta alto fluxo na logística nos próximos 15 dias e pede reforço de pessoal a partir de 16/12 e reparo dos porta-paletes.", responsavel: "Alexandre Coutinho, Tibério, Comercial (Tasso)" },
     { ordem: 10, prioridade: "Média", tema: "Paradas programadas de janeiro", onde: "Tomasoni, Onduladeira", situacao: "Tomasoni: 24 h de 04/01 (19h) a 05/01 (19h). Onduladeira: 13 h em 12/01. O Guto pediu planejar já o que a MAPEL e a Onduladeira precisam na parada de janeiro.", responsavel: "Eva, Manutenção, Cantareli" },
   ],
