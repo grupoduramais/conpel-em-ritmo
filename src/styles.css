@@ -17,8 +17,6 @@
  * The design lives in this file: oklch color tokens on the shadcn variables
  * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
  * new tokens as needed, font tokens, and custom styles and animations.
- * --popover colours dropdown, select, menu and popover panels and follows --card;
- * --accent colours their highlighted item.
  *
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
@@ -72,78 +70,101 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-card-solid: var(--card-solid);
+  --color-background-deep: var(--background-deep);
+  --color-background-raised: var(--background-raised);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-header: var(--header);
+  --color-header-deep: var(--header-deep);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-muted: var(--header-muted);
+  --color-header-beige: var(--header-beige);
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--shadow-card);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 1rem;
+  /* Identidade Conpel: marrom #502c18, bege #dcd3ca, preto, branco */
+  --background: oklch(0.966 0.007 67.7); /* #f7f3ef */
+  --background-deep: oklch(0.937 0.010 67.7); /* #efe9e3 */
+  --background-raised: oklch(1 0 0);
+  --foreground: oklch(0.190 0.018 58.3); /* #1a120c */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-}
+  --card-foreground: oklch(0.190 0.018 58.3);
+  --card-solid: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.190 0.018 58.3);
+  --primary: oklch(0.335 0.062 48.6); /* #502c18 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.937 0.010 67.7);
+  --secondary-foreground: oklch(0.335 0.062 48.6);
+  --muted: oklch(0.937 0.010 67.7);
+  --muted-foreground: oklch(0.475 0.035 61.9); /* #6b5848 */
+  --accent: oklch(0.937 0.010 67.7);
+  --accent-foreground: oklch(0.335 0.062 48.6);
+  --destructive: oklch(0.501 0.178 28.7);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.872 0.016 67.6); /* #dcd3ca */
+  --input: oklch(0.872 0.016 67.6);
+  --ring: oklch(0.335 0.062 48.6);
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  /* Cabeçalho marrom */
+  --header: oklch(0.335 0.062 48.6);
+  --header-deep: oklch(0.274 0.047 48.3); /* #3a2012 */
+  --header-foreground: oklch(1 0 0);
+  --header-muted: oklch(0.872 0.016 67.6);
+  --header-beige: oklch(0.872 0.016 67.6);
+
+  /* Semáforo (fundo claro) */
+  --ok: oklch(0.529 0.106 154.4); /* #2f7d4f */
+  --ok-ink: oklch(0.47 0.095 154.4);
+  --ok-soft: oklch(0.944 0.017 156.9);
+  --warn: oklch(0.626 0.125 70.4); /* #b7791f */
+  --warn-ink: oklch(0.505 0.101 72.8);
+  --warn-soft: oklch(0.947 0.028 81.5);
+  --bad: oklch(0.501 0.178 28.7); /* #b3261e */
+  --bad-ink: oklch(0.501 0.178 28.7);
+  --bad-soft: oklch(0.927 0.024 23.9);
+  --neutral: oklch(0.506 0.023 59.8);
+  --neutral-soft: oklch(0.928 0.010 67.7);
+
+  /* Séries */
+  --chart-1: oklch(0.335 0.062 48.6); /* #502c18 MAPEL */
+  --chart-2: oklch(0.452 0.045 236.4); /* #3d5a6c Onduladeira */
+  --chart-3: oklch(0.659 0.066 61.5); /* #b08968 Impressoras */
+  --chart-4: oklch(0.571 0.054 133.3); /* #6b7f5e FASA */
+  --chart-5: oklch(0.513 0.077 52.3); /* #8a5a3c */
+  --chart-6: oklch(0.728 0.138 89.7); /* #c9a227 */
+  --chart-7: oklch(0.411 0.006 67.6); /* #4d4a47 */
+  --chart-grid: oklch(0.872 0.016 67.6);
+  --chart-axis: oklch(0.475 0.035 61.9);
+  --chart-meta: oklch(0.595 0.029 59.6); /* cinza-marrom */
+
+  --gradient-page: linear-gradient(180deg, var(--background) 0%, var(--background-deep) 100%);
+  --shadow-card: 0 1px 2px 0 oklch(0.335 0.062 48.6 / 0.06), 0 10px 24px -18px oklch(0.335 0.062 48.6 / 0.35);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.190 0.018 58.3);
+  --sidebar-primary: oklch(0.335 0.062 48.6);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.937 0.010 67.7);
+  --sidebar-accent-foreground: oklch(0.335 0.062 48.6);
+  --sidebar-border: oklch(0.872 0.016 67.6);
+  --sidebar-ring: oklch(0.335 0.062 48.6);
 }
 
 @layer base {
@@ -151,8 +172,46 @@
     border-color: var(--color-border);
   }
 
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+  html {
+    background-color: var(--background-deep);
   }
+  body {
+    background: var(--gradient-page);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@utility painel-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Gráficos (eixos, legendas, tooltips) herdam Poppins; números alinhados. */
+.recharts-wrapper,
+.recharts-wrapper text,
+.recharts-legend-wrapper,
+.recharts-tooltip-wrapper {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }

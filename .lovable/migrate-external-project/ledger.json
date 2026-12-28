@@ -1,0 +1,96 @@
+{
+  "source": "https://github.com/juliorventura/conpel-em-ritmo (ZIP fornecido pelo usuário)",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "Aplicativo TanStack Start, React e TypeScript no ZIP",
+      "outcome": "migrate",
+      "status": "completed",
+      "next_action": "Código importado; versões da base TanStack do destino preservadas"
+    },
+    {
+      "capability": "assets",
+      "source": "Quatro imagens WebP e dois favicons",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Imagens e favicon confirmados no painel em desktop e celular"
+    },
+    {
+      "capability": "schema",
+      "source": "Inspeção do código e manifesto: nenhum banco de dados",
+      "outcome": "not_applicable",
+      "status": "not_applicable",
+      "next_action": "Nenhuma"
+    },
+    {
+      "capability": "records",
+      "source": "Dados de produção e frases já incorporados em arquivos TypeScript",
+      "outcome": "migrate",
+      "status": "completed",
+      "next_action": "Dados incorporados de dezembro, histórico e frases copiados"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Inspeção do código: nenhum sistema de autenticação",
+      "outcome": "not_applicable",
+      "status": "not_applicable",
+      "next_action": "Nenhuma"
+    },
+    {
+      "capability": "authorization",
+      "source": "Aviso visual de uso restrito, sem controle de acesso no código",
+      "outcome": "preserve_display_only",
+      "status": "completed",
+      "next_action": "Aviso visual de uso restrito preservado, sem autenticação no original"
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "Nenhum armazenamento de arquivos enviados",
+      "outcome": "not_applicable",
+      "status": "not_applicable",
+      "next_action": "Nenhuma"
+    },
+    {
+      "capability": "external_providers",
+      "source": "Somente Google Fonts; nenhum provedor de dados, pagamentos, e-mail ou analytics",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Fonte Poppins preservada e carregada no navegador"
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "Somente a rota pública / e tratamento de 404",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Página / e página 404 verificadas no navegador"
+    },
+    {
+      "capability": "callbacks_webhooks_schedules",
+      "source": "Nenhum callback, webhook ou agendamento encontrado",
+      "outcome": "not_applicable",
+      "status": "not_applicable",
+      "next_action": "Nenhuma"
+    },
+    {
+      "capability": "secrets",
+      "source": "Nenhuma variável de ambiente ou credencial necessária",
+      "outcome": "not_applicable",
+      "status": "not_applicable",
+      "next_action": "Nenhuma"
+    },
+    {
+      "capability": "cutover",
+      "source": "Projeto ainda não publicado",
+      "outcome": "pending",
+      "status": "pending",
+      "next_action": "Publicar somente quando o usuário decidir"
+    },
+    {
+      "capability": "verification",
+      "source": "Testes e configuração de build incluídos no ZIP",
+      "outcome": "verify",
+      "status": "verified",
+      "next_action": "Build automático aprovado, 21 testes aprovados e navegador verificado"
+    }
+  ]
+}
